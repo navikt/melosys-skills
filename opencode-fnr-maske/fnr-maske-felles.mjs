@@ -57,17 +57,22 @@ export function rotMerker(r = rot()) {
 }
 
 /** D3: økta står under rota, en sti i kallet ligger der, eller kallet nevner rota. */
+// Hvelvet har hvert nummer maskeren har gitt et token, så det er innenfor også utenfor rota.
+export const hvelvMappe = () => resolve(process.env.FNR_GUARD_HJEM || join(hjem(), ".config", "fnr-guard"));
+const HVELV_MERKER = [".config/fnr-guard", "fnr-guard/hvelv", "hvelv.tsv"];
+
 export function iScope(inn) {
   const r = rot();
+  const h = hvelvMappe();
   const cwd = typeof inn.cwd === "string" && inn.cwd ? inn.cwd : process.cwd();
-  if (under(resolve(cwd), r)) return true;
+  if (under(resolve(cwd), r) || under(resolve(cwd), h)) return true;
   const ti = inn.tool_input && typeof inn.tool_input === "object" ? inn.tool_input : {};
   for (const felt of ["file_path", "path", "notebook_path"]) {
     const v = ti[felt];
-    if (typeof v === "string" && v && under(resolve(cwd, utvid(v)), r)) return true;
+    if (typeof v === "string" && v && (under(resolve(cwd, utvid(v)), r) || under(resolve(cwd, utvid(v)), h))) return true;
   }
   const tekst = JSON.stringify(ti);
-  return rotMerker(r).some((m) => tekst.includes(m));
+  return [...rotMerker(r), ...rotMerker(h), ...HVELV_MERKER].some((m) => tekst.includes(m));
 }
 
 const kjørbar = (f) => {

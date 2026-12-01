@@ -36,13 +36,13 @@ Dette er ikke en skill og har ingen `SKILL.md`. Den installeres som en opencode-
 
 3. Start opencode på nytt. Kjører du `opencode serve` som en tjeneste, start den også på nytt.
 
-4. Sjekk at den er aktiv. Be opencode kjøre `echo "$NO_COLOR $TERM"` i en økt under `~/source/nav`. Svaret skal være `1 dumb`. Får du noe annet, er pluginen ikke lastet. opencode v2 hopper over en plugin som feiler ved oppstart uten å si fra, så sjekken er den eneste måten å se det på.
+4. Sjekk at den er aktiv. Be opencode kjøre `echo "skall: $FNR_MASKE_EKTE_SKALL"` i en økt under `~/source/nav`. Svaret skal vise stien til skallet ditt, for eksempel `skall: /bin/zsh`. Bare pluginen setter den variabelen. Er den tom, er pluginen ikke lastet. opencode v2 hopper over en plugin som feiler ved oppstart uten å si fra, så sjekken er den eneste måten å se det på.
 
 Avinstaller ved å slette lenka i `~/.config/opencode/plugins/` og starte opencode på nytt.
 
 ## Feil stenger
 
-Mangler maskeren, eller feiler den, slipper pluginen ingenting umaskert gjennom: shell-kommandoen kjører ikke, verktøysvaret holdes tilbake, og forespørselen sendes ikke. Er fnr-guard borte eller for gammel, stopper derfor alle shell-kommandoer under `~/source/nav` med en melding som begynner med `fnr-maske:`.
+Mangler maskeren, eller feiler den, slipper pluginen ingenting umaskert gjennom: shell-kommandoen kjører ikke, verktøysvaret holdes tilbake, og forespørselen sendes ikke. Er fnr-guard borte, eller så gammel at den mangler `masker` (1.0.0), kjører derfor ingen shell-kommandoer under `~/source/nav`. Pluginen sjekker at `masker` finnes før den første kommandoen kjører.
 
 ## Innstillinger
 
@@ -53,7 +53,7 @@ Mangler maskeren, eller feiler den, slipper pluginen ingenting umaskert gjennom:
 | `FNR_GUARD_HJEM` | Mappa med hvelvet og `navn.txt` | `~/.config/fnr-guard` |
 | `FNR_MASKE_NODE` | Node som kjører maskeren | `node` fra `PATH` |
 
-Hvelvet (`~/.config/fnr-guard/hvelv.tsv`, mode 600) husker hvilket nummer hvert token står for. Samme nummer gir samme token i alle økter på maskinen din. `fnr-guard masker oppslag --til <fil>` bytter token tilbake til numrene i en fil, for skript som trenger dem.
+Hvelvet (`~/.config/fnr-guard/hvelv.tsv`, mode 600) husker hvilket nummer hvert token står for. Samme nummer gir samme token i alle økter på maskinen din. Fordi hvelvet har numrene i klartekst, maskeres et kall som leser mappa (`FNR_GUARD_HJEM`), også i økter utenfor `~/source/nav`. `fnr-guard masker oppslag --til <fil>` bytter token tilbake til numrene i en fil, for skript som trenger dem.
 
 Strengene i `~/.config/fnr-guard/navn.txt` (én per linje) maskeres alltid, også uten et nummer i nærheten. Fila er valgfri, og du lager den selv.
 
