@@ -14,6 +14,7 @@ Dette er ikke en skill og har ingen `SKILL.md`. Den installeres som en opencode-
 
 - opencode v2. Pluginen er prøvd på 2.4.2. opencode 1.x har ikke plugin-API-et den bruker.
 - Node 20 eller nyere på `PATH`.
+- zsh, bash eller sh som skall (`$SHELL`). Med et annet skall avvises alle shell-kommandoer under `~/source/nav`.
 - fnr-guard 1.1.0 eller nyere, som har `masker`.
 
 ## Installasjon
@@ -21,7 +22,7 @@ Dette er ikke en skill og har ingen `SKILL.md`. Den installeres som en opencode-
 1. Klon fnr-guard dit pluginen leter etter den, eller oppdater klonen du har fra før. Sjekk deretter at den har `masker`:
 
    ```bash
-   git clone https://github.com/navikt/fnr-guard ~/source/nav/fnr-guard   # eller: git -C ~/source/nav/fnr-guard pull
+   git clone https://github.com/navikt/fnr-guard ~/source/nav/fnr-guard   # eller, på main: git -C ~/source/nav/fnr-guard pull
    echo test | node ~/source/nav/fnr-guard/bin/fnr-guard.mjs masker       # skal skrive «test»
    ```
 
@@ -38,18 +39,20 @@ Dette er ikke en skill og har ingen `SKILL.md`. Den installeres som en opencode-
 
 3. Start opencode på nytt. Kjører du `opencode serve` som en tjeneste, start den også på nytt.
 
-4. Sjekk at den er aktiv. Be opencode kjøre `echo "skall: $FNR_MASKE_EKTE_SKALL"` i en økt under `~/source/nav`. Svaret skal vise stien til skallet ditt, for eksempel `skall: /bin/zsh`. Bare pluginen setter den variabelen. Er den tom, er pluginen ikke lastet. opencode v2 hopper over en plugin som feiler ved oppstart uten å si fra, så sjekken er den eneste måten å se det på.
+4. Sjekk at den er aktiv. Be opencode kjøre `echo "skall: $FNR_MASKE_EKTE_SKALL"` i en økt under `~/source/nav`. Svaret skal vise stien til skallet ditt, for eksempel `skall: /bin/zsh`. Bare pluginen setter den variabelen. Er den tom, er pluginen ikke lastet. `opencode plugin list` viser ikke om en plugin feilet ved oppstart; det står bare i loggen til opencode (`failed to load plugin`), så sjekken er den enkleste måten å se det på.
 
 Avinstaller ved å slette lenka i `~/.config/opencode/plugins/` og starte opencode på nytt.
 
 ## Feil stenger
 
-Pluginen slipper ingenting umaskert gjennom, men en shell-kommando kan ha kjørt før maskeren feiler:
+Pluginen slipper ingenting umaskert gjennom. Dette skjer i en økt under `~/source/nav` når maskeren ikke virker (målt på opencode 2.4.2):
 
-- **fnr-guard finnes ikke** (`FNR_GUARD_BIN` peker ingen steder): shell-kommandoer under `~/source/nav` kjører ikke. Meldingen `fnr-maske: fant ikke maskeren …` står i loggen til opencode. En `!`-kommando du skriver selv, gir bare en generell feil fra opencode.
-- **fnr-guard er for gammel** (1.0.0, uten `masker`), **eller maskeren feiler**: kommandoen kjører, men utskriften holdes tilbake, og du ser `fnr-maske: maskeren feilet`. Det kommandoen gjorde, er gjort, så ikke kjør den på nytt før maskeren virker. Sjekken i steg 1 fanger en for gammel fnr-guard.
-- **Maskeren feiler på et verktøysvar:** svaret holdes tilbake.
-- **Maskeren feiler på forespørselen:** den sendes ikke til modellen.
+| Situasjon | Når du skriver til agenten | En `!`-kommando du skriver selv |
+|---|---|---|
+| fnr-guard finnes ikke | Ingenting sendes til modellen: `fnr-maske: fant ikke …; forespørselen sendes ikke umaskert (D7)` | Kommandoen kjører ikke. opencode viser en generell feil, og `fnr-maske: fant ikke maskeren …` står i loggen |
+| fnr-guard er for gammel (1.0.0, uten `masker`) | Ingenting sendes til modellen: `fnr-maske: exit #; forespørselen sendes ikke umaskert (D7)` | Kommandoen kjører, men utskriften holdes tilbake: `fnr-maske: maskeren feilet (exit 2)`. Det kommandoen gjorde, er gjort |
+
+Sjekken i steg 1 fanger begge før du starter opencode. Feiler maskeren midt i en økt, holdes et verktøysvar tilbake som `‹fnr-maske: maskeringen feilet, svaret er holdt tilbake›`, og en forespørsel sendes ikke.
 
 ## Innstillinger
 
