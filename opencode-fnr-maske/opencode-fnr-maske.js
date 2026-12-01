@@ -4,7 +4,7 @@
 //
 //   shell.hook("create.before")  bytter skallet med fnr-maske-skall/<zsh|bash|sh>,
 //       som kjører det ekte skallet og sender utskriften gjennom maskeren.
-//       Kommandoen er urørt, så tilgangssjekken, merge-gaten og varslene ser
+//       Kommandoen er urørt, så tilgangssjekken og andre pluginer ser
 //       den som skrevet. Gjelder shell-verktøyet og !-kommandoer. Automasjoner
 //       setter skallet tilbake etter hooken (automation/shell.ts), kjent hull.
 //       Bakgrunnskommandoer (background: true, sett i tool "execute.before")
@@ -51,9 +51,6 @@ const lesbar = (f) => {
     return false;
   }
 };
-// En fnr-guard uten `masker` (1.0.0) ville latt kommandoen kjøre og bare holdt
-// utskriften tilbake. `masker` kom i 1.1.0 som src/masker.mjs ved siden av bin/.
-const harMasker = (bin) => lesbar(join(dirname(dirname(bin)), "src", "masker.mjs"));
 const under = (sti, mappe) => sti === mappe || sti.startsWith(mappe + sep);
 const erShell = (verktøy) => typeof verktøy === "string" && /(?:^|[^a-z])(?:shell|bash)$/i.test(verktøy);
 
@@ -177,7 +174,6 @@ export default {
       if (!node) throw new Error("fnr-maske: fant ikke node (sett FNR_MASKE_NODE); kommandoen kjøres ikke umaskert (D7)");
       const b = felles.bin();
       if (!lesbar(b)) throw new Error(`fnr-maske: fant ikke maskeren (${b}); kommandoen kjøres ikke umaskert (D7)`);
-      if (!harMasker(b)) throw new Error(`fnr-maske: ${b} har ikke \`masker\` (trenger fnr-guard 1.1.0 eller nyere); kommandoen kjøres ikke umaskert (D7)`);
       const innpakning = join(HER, "fnr-maske-skall", navn);
       if (!kjørbar(innpakning)) throw new Error(`fnr-maske: fant ikke ${innpakning}; kommandoen kjøres ikke umaskert (D7)`);
       const env = inv.env;

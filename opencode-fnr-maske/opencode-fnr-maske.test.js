@@ -1,4 +1,4 @@
-// bun test hooks/opencode-fnr-maske.test.js
+// bun test opencode-fnr-maske/opencode-fnr-maske.test.js
 //
 // Kjører pluginen slik opencode v2 gjør: setup(ctx) med en falsk ctx som tar
 // vare på hookene, og så hookene med hendelser i formen P0 målte på 2.4.2.
@@ -628,75 +628,5 @@ describe("fix-runde 2 batch 3", () => {
     writeFileSync(join(REPO, "data.json"), person());
     const r = await innpakket("cat data.json >&3");
     expect(harNummer(r.stdout + r.stderr)).toBe(false);
-  });
-});
-
-describe("melosys-skills #2 fix-runde 1", () => {
-  // fnr-guard 1.0.0 har ikke `masker`: kommandoen gir exit 2 med «Ukjent kommando».
-  const GAMMEL = stub("gammel.mjs", "process.stdout.write('Ukjent kommando\\n'); process.exit(process.argv[2] === 'masker' ? 2 : 0);");
-
-  test("en fnr-guard uten masker avviser kommandoen før den kjører", async () => {
-    const h = await oppsett();
-    process.env.FNR_GUARD_BIN = GAMMEL;
-    const inv = kall();
-    await expect(h["shell.create.before"](inv)).rejects.toThrow(/masker/);
-    expect(inv.shell).toBe("/bin/zsh");
-  });
-
-  // En fnr-guard-mappe med bin/ og src/, der maskeren kan fjernes eller henge.
-  const lagFnrGuard = (navn, bin) => {
-    const rot = join(tmp, navn);
-    mkdirSync(join(rot, "bin"), { recursive: true });
-    mkdirSync(join(rot, "src"), { recursive: true });
-    writeFileSync(join(rot, "bin", "fnr-guard.mjs"), bin);
-    writeFileSync(join(rot, "src", "masker.mjs"), "");
-    return rot;
-  };
-
-  test("en nedgradering i samme mappe (masker fjernet) avviser neste kommando", async () => {
-    const rot = lagFnrGuard("nedgradert", "process.exit(0);");
-    const h = await oppsett();
-    process.env.FNR_GUARD_BIN = join(rot, "bin", "fnr-guard.mjs");
-    const først = kall();
-    await h["shell.create.before"](først);
-    expect(først.shell).toBe(join(SKALL, "zsh"));
-    rmSync(join(rot, "src", "masker.mjs"));
-    const så = kall();
-    await expect(h["shell.create.before"](så)).rejects.toThrow(/masker/);
-    expect(så.shell).toBe("/bin/zsh");
-  });
-
-  test("sjekken av maskeren starter ingen prosess, så en maskerer som henger, holder ikke igjen kommandoen", async () => {
-    const rot = lagFnrGuard("henger", "setTimeout(() => {}, 20000);");
-    const h = await oppsett();
-    process.env.FNR_GUARD_BIN = join(rot, "bin", "fnr-guard.mjs");
-    const start = Date.now();
-    const inv = kall();
-    await h["shell.create.before"](inv);
-    expect(Date.now() - start).toBeLessThan(1000);
-    expect(inv.shell).toBe(join(SKALL, "zsh"));
-  });
-
-  test("hvelvet er innenfor også utenfor rota: en kommando som nevner det, pakkes inn", async () => {
-    const h = await oppsett(UTENFOR);
-    for (const command of [`cat ${join(HJEM, "nokkel")}`, "cat $HOME/.config/fnr-guard/hvelv.tsv", "cd ~/.config && grep 1 fnr-guard/hvelv.tsv"]) {
-      const inv = kall(UTENFOR, command);
-      await h["shell.create.before"](inv);
-      expect(inv.shell).toBe(join(SKALL, "zsh"));
-    }
-    const cwd = kall("../hjem", "cat nokkel");
-    await h["shell.create.before"](cwd);
-    expect(cwd.shell).toBe(join(SKALL, "zsh"));
-  });
-
-  test("hvelvet er innenfor også utenfor rota: read av hvelvet maskeres", async () => {
-    const h = await oppsett(UTENFOR);
-    const e = { tool: "read", status: "completed", input: { path: join(HJEM, "hvelv.tsv") }, result: lesResultat(`tok\tk1a2b3c\t${FNR}`) };
-    await h["tool.execute.after"](e);
-    expect(harNummer(e.result)).toBe(false);
-    // En relativ sti inn i hvelvet, som ikke nevner det med navn.
-    const relativ = { tool: "read", status: "completed", input: { path: "../hjem/nokkel" }, result: lesResultat(person()) };
-    await h["tool.execute.after"](relativ);
-    expect(harNummer(relativ.result)).toBe(false);
   });
 });

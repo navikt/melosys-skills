@@ -1,5 +1,5 @@
 #!/bin/bash
-# Skallet opencode-fnr-maske.js gir opencode i stedet for det ekte (PR 3).
+# Skallet opencode-fnr-maske.js gir opencode i stedet for det ekte.
 # opencode velger argumentene ut fra navnet på skallet, så zsh, bash og sh
 # her er lenker til denne fila. Den kjører det ekte skallet med de samme
 # argumentene og sender stdout og stderr gjennom `fnr-guard masker`.
