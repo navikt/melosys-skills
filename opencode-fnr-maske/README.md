@@ -42,7 +42,7 @@ Avinstaller ved å slette lenka i `~/.config/opencode/plugins/` og starte openco
 
 ## Feil stenger
 
-Mangler maskeren, eller feiler den, slipper pluginen ingenting umaskert gjennom: shell-kommandoen kjører ikke, verktøysvaret holdes tilbake, og forespørselen sendes ikke. Er fnr-guard borte, eller så gammel at den mangler `masker` (1.0.0), kjører derfor ingen shell-kommandoer under `~/source/nav`. Pluginen sjekker at `masker` finnes før den første kommandoen kjører.
+Pluginen slipper ingenting umaskert gjennom. Før hver shell-kommando sjekker den at fnr-guard finnes og har `masker` (fila `src/masker.mjs`, som kom i 1.1.0). Mangler den, kjører ikke kommandoen, så med fnr-guard borte eller 1.0.0 kjører ingen shell-kommandoer under `~/source/nav`. Feiler maskeren først mens den masker utskriften, har kommandoen alt kjørt, og da holdes utskriften tilbake. Feiler den på et verktøysvar, holdes svaret tilbake, og feiler den på forespørselen, sendes den ikke.
 
 ## Innstillinger
 

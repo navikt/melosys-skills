@@ -24,7 +24,6 @@
 // Ingen import av @opencode/plugin, og fnr-maske-felles.mjs hentes fra den
 // virkelige stien til denne fila, så en symlenke i plugins/ virker.
 
-import { spawnSync } from "node:child_process";
 import { accessSync, constants, realpathSync } from "node:fs";
 import { homedir } from "node:os";
 import { basename, dirname, join, resolve, sep } from "node:path";
@@ -53,16 +52,8 @@ const lesbar = (f) => {
   }
 };
 // En fnr-guard uten `masker` (1.0.0) ville latt kommandoen kjøre og bare holdt
-// utskriften tilbake. Sjekkes én gang per node og fil; et nei sjekkes på nytt.
-const medMasker = new Set();
-const harMasker = (node, bin) => {
-  const nøkkel = `${node}\0${bin}`;
-  if (medMasker.has(nøkkel)) return true;
-  const r = spawnSync(node, [bin, "masker", "--help"], { stdio: "ignore", timeout: 5000 });
-  if (r.status !== 0) return false;
-  medMasker.add(nøkkel);
-  return true;
-};
+// utskriften tilbake. `masker` kom i 1.1.0 som src/masker.mjs ved siden av bin/.
+const harMasker = (bin) => lesbar(join(dirname(dirname(bin)), "src", "masker.mjs"));
 const under = (sti, mappe) => sti === mappe || sti.startsWith(mappe + sep);
 const erShell = (verktøy) => typeof verktøy === "string" && /(?:^|[^a-z])(?:shell|bash)$/i.test(verktøy);
 
@@ -186,7 +177,7 @@ export default {
       if (!node) throw new Error("fnr-maske: fant ikke node (sett FNR_MASKE_NODE); kommandoen kjøres ikke umaskert (D7)");
       const b = felles.bin();
       if (!lesbar(b)) throw new Error(`fnr-maske: fant ikke maskeren (${b}); kommandoen kjøres ikke umaskert (D7)`);
-      if (!harMasker(node, b)) throw new Error(`fnr-maske: ${b} har ikke \`masker\` (trenger fnr-guard 1.1.0 eller nyere); kommandoen kjøres ikke`);
+      if (!harMasker(b)) throw new Error(`fnr-maske: ${b} har ikke \`masker\` (trenger fnr-guard 1.1.0 eller nyere); kommandoen kjøres ikke umaskert (D7)`);
       const innpakning = join(HER, "fnr-maske-skall", navn);
       if (!kjørbar(innpakning)) throw new Error(`fnr-maske: fant ikke ${innpakning}; kommandoen kjøres ikke umaskert (D7)`);
       const env = inv.env;
