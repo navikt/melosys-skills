@@ -15,6 +15,7 @@ hvor det er):
 ```bash
 # fra rota av dette repoet, til agentens skill-katalog
 for d in */; do
+  [ -f "$d/SKILL.md" ] || continue
   ln -sfn "$PWD/${d%/}" /sti/til/agents/skills/"${d%/}"
 done
 ```
@@ -45,6 +46,12 @@ ber om dem (`/<navn>`). Resten kan agenten velge selv basert på `description`.
 |-------|-----|
 | `docker-build-push` | Bygge/pushe multi-plattform Docker-images til Google Artifact Registry |
 | `kommentar-standard` | Rydde kommentarer og sjargong mot senior-utvikler-målestokk, med mekanisk verifisering |
+
+## opencode-plugin
+
+| Mappe | Hva |
+|-------|-----|
+| [`opencode-fnr-maske`](opencode-fnr-maske/README.md) | Holder fødselsnumre, D-numre og navn ute av det modellen leser i opencode v2, i økter under `~/source/nav`. Krever fnr-guard 1.1.0. Installeres som plugin, ikke som skill |
 
 ## Bidra
 
